@@ -146,11 +146,6 @@
     "stayPhotoAlt": "Open water off San Juan Island",
     "stays": [
       {
-        "name": "FRIDAY HARBOR HOUSE",
-        "desc": "This is technically the most luxe of the three, right in town and pretty views of the harbor.",
-        "url": "https://www.fridayharborhouse.com/accommodations.php"
-      },
-      {
         "name": "ISLAND INN",
         "desc": "Modern and low-key, with more of an apartment vibe vs. hotel.",
         "url": "https://123west.com"
@@ -159,6 +154,11 @@
         "name": "EARTHBOX INN",
         "desc": "Casual and a little retro, with an indoor pool and spa!",
         "url": "https://www.earthboxinn.com"
+      },
+      {
+        "name": "FRIDAY HARBOR HOUSE",
+        "desc": "This is technically the most luxe of the three, right in town and pretty views of the harbor.",
+        "url": "https://www.fridayharborhouse.com/accommodations.php"
       }
     ]
   },

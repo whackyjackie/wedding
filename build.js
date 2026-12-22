@@ -6,6 +6,14 @@ const path = require('path');
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'content.json'), 'utf8'));
+// The planner is independent of guest intake. A normal build never opens RSVPs,
+// even if someone unhides the RSVP call to action in the CMS.
+const rsvpMode = process.env.RSVP_BACKEND || 'planner';
+if (!['planner', 'sheets', 'demo', 'supabase'].includes(rsvpMode)) throw Error('Invalid RSVP_BACKEND');
+const plannerOnly = rsvpMode === 'planner';
+const newRsvp = rsvpMode !== 'sheets';
+if (plannerOnly) c.site.rsvpHidden = true;
+if (newRsvp) c.site.rsvpUrl = 'rsvp.html';
 
 const esc = s => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -382,7 +390,27 @@ const HASHED_ASSETS = ['images/favicon.png', 'images/apple-touch-icon.png', 'ima
   .filter(p => fs.existsSync(path.join(ROOT, p)));
 const ASSET_V = Object.fromEntries(HASHED_ASSETS.map(p => [p, hashOf(p)]));
 
-for (const f of fs.readdirSync(path.join(ROOT, 'templates'))) {
+const pages = fs.readdirSync(path.join(ROOT, 'templates'));
+const rsvpAssets = {};
+if (newRsvp) {
+  pages.push('planner.html');
+  const from = path.join(ROOT, 'rsvp');
+  const to = path.join(DIST, 'rsvp');
+  fs.mkdirSync(to, {recursive:true});
+  const config = JSON.parse(fs.readFileSync(path.join(from, 'public-config.json'), 'utf8'));
+  if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url) ||
+      !/^sb_publishable_[\w-]+$/.test(config.key)) throw Error('Expected Supabase URL and a publishable key');
+  const assets = ['client.js', 'planner.css', 'planner.js'];
+  if (!plannerOnly) assets.push('guest.css', 'guest.js');
+  for (const asset of assets) {
+    const source = asset === 'client.js' && rsvpMode === 'demo' ? 'demo.js' : asset;
+    const data = fs.readFileSync(path.join(from, source), 'utf8')
+      .replace('/*CONFIG*/null', JSON.stringify({url:config.url,key:config.key}));
+    fs.writeFileSync(path.join(to, asset), data);
+    rsvpAssets['rsvp/'+asset] = crypto.createHash('sha256').update(data).digest('hex').slice(0,12);
+  }
+}
+for (const f of pages) {
   const page = PAGES.find(p => p.file === f);
   if (page && page.hidden) {
     // WIP page: keep the URL alive but bounce visitors to the home page
@@ -390,7 +418,11 @@ for (const f of fs.readdirSync(path.join(ROOT, 'templates'))) {
     console.log(`(hidden) ${f} → redirect stub`);
     continue;
   }
-  let html = fs.readFileSync(path.join(ROOT, 'templates', f), 'utf8');
+  const privatePage = newRsvp && (f === 'rsvp.html' || f === 'planner.html');
+  const guestTemplate = plannerOnly ? 'closed.html' : 'guest.html';
+  const template = privatePage ? path.join(ROOT,'rsvp',f === 'rsvp.html' ? guestTemplate : f)
+                                : path.join(ROOT,'templates',f);
+  let html = fs.readFileSync(template, 'utf8');
   html = html.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (k === 'NAV_LINKS') return navLinksFor(f);
     if (!(k in tokens)) throw new Error(`Unknown token {{${k}}} in ${f}`);
@@ -398,7 +430,10 @@ for (const f of fs.readdirSync(path.join(ROOT, 'templates'))) {
   });
   html = html.replace(/\n{3,}/g, '\n\n');
   // Vercel Web Analytics — the /_vercel/insights/ route only exists on the deployed site
-  html = html.replace('</head>', '  <script defer src="/_vercel/insights/script.js"></script>\n</head>');
+  if (!privatePage) html = html.replace('</head>', '  <script defer src="/_vercel/insights/script.js"></script>\n</head>');
+  for (const [asset, version] of Object.entries(rsvpAssets)) {
+    html = html.replace('"'+asset+'"','"'+asset+'?v='+version+'"');
+  }
   html = html.replace('href="styles.css"', `href="styles.css?v=${CSS_V}"`);
   for (const m of ['maps/travel-map.css', 'maps/travel-map.js']) {
     if (fs.existsSync(path.join(ROOT, m))) {

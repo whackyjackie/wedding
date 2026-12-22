@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RSVP — {{BROWSER_TITLE}}</title>
+<meta name="theme-color" content="#F6F1E3">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="RSVP — Jackie &amp; Meredith">
+<meta property="og:description" content="Meet us in the islands — July 31, 2027, Saltwater Farm, San Juan Island">
+<meta property="og:image" content="images/og.jpg">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preload" href="fonts/TAYBasal-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Apfel-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Apfel-Mittel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="rsvp/guest.css">
+<script type="application/json" id="video-id">{{RSVP_VIDEO_ID}}</script>
+<script defer src="rsvp/client.js"></script>
+<script defer src="rsvp/guest.js"></script>
+</head>
+<body>
+<div class="page">
+  <nav class="nav nav--page">
+    <a class="nav__monogram" href="index.html">{{MONOGRAM}}</a>
+{{NAV_LINKS}}
+  </nav>
+
+  <main class="page__main reply">
+    <section id="invitation">
+      <div class="page-title">
+        <div class="eyebrow">{{RSVP_EYEBROW}}</div>
+        <h1 tabindex="-1">{{RSVP_WORD}}</h1>
+      </div>
+      <div class="rsvpWrap reply-find">
+        <div class="rsvpF__intro">{{RSVP_INTRO}}</div>
+{{RSVP_DEADLINE}}
+        <form id="lookup" class="rsvpF__field" autocomplete="off">
+          <label for="invite-code">Invitation code</label>
+          <div class="rsvpFind__row">
+            <input id="invite-code" type="text" autocomplete="off" autocapitalize="characters"
+              autocorrect="off" spellcheck="false" maxlength="128" aria-describedby="invite-help"
+              placeholder="Code from your invitation">
+            <button type="submit" class="rsvpF__submit rsvpFind__go" disabled>Open invitation</button>
+          </div>
+          <p class="reply-note" id="invite-help">Can’t find your code? Text Jackie or Meredith.</p>
+          <button type="button" class="reply-link" id="demo-fill" hidden>Use sample invitation</button>
+        </form>
+      </div>
+    </section>
+    <div class="reply-content">
+      <section id="answers" hidden></section>
+      <div id="reply-error" role="alert"></div>
+      <button type="button" class="reply-link" id="reload-invite" hidden>Load the latest reply</button>
+      <button type="button" class="reply-link" id="exit-invite" hidden>Close invitation</button>
+      <noscript>Please turn on JavaScript to reply, or text Jackie or Meredith.</noscript>
+      <div class="reply-demo" id="demo-notice" hidden>Preview only · Sample guests</div>
+    </div>
+  </main>
+
+  <footer class="site-footer">{{FOOTER}}</footer>
+</div>
+</body>
+</html>

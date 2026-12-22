@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6F1E3">
+<title>RSVP planner · {{BROWSER_TITLE}}</title>
+<link rel="icon" href="images/favicon.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="rsvp/planner.css">
+<script defer src="rsvp/client.js"></script>
+<script defer src="rsvp/planner.js"></script>
+</head>
+<body class="planner">
+<header>
+  <div class="nav nav--page">
+    <div class="brand"><a class="nav__monogram" href="index.html">{{MONOGRAM}}</a><span class="cap">RSVP planner</span></div>
+    <div id="demo" hidden><strong>Sample data</strong> · <a href="rsvp.html">Try guest view</a></div>
+    <button type="button" class="text" id="logout" hidden>Sign out</button>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Enable JavaScript to use the RSVP planner.</noscript>
+  <p id="error" role="alert" hidden></p>
+  <section id="signin" hidden>
+    <div class="page-title">
+      <p class="eyebrow">Private access</p>
+      <h1>Weekend RSVPs</h1>
+    </div>
+    <p class="sub">Sign in with your planner account.</p>
+    <form id="login" method="post">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <details id="first-login">
+      <summary>Need help signing in?</summary>
+      <p>This page is for the wedding planning team. Contact Jackie or Meredith for access or help with your password.</p>
+    </details>
+  </section>
+  <section id="dashboard" hidden>
+    <div id="overview">
+    <div class="page-title">
+      <p class="eyebrow">San Juan Island &nbsp; / &nbsp; July 30–31, 2027</p>
+      <h1 tabindex="-1">Weekend RSVPs</h1>
+    </div>
+    <div class="line">
+      <button type="button" id="new-household" class="primary">+ New invitation</button>
+      <div class="line refreshed">
+        <span id="refreshed" class="sub"></span>
+        <button type="button" id="refresh" class="text">Refresh</button>
+      </div>
+    </div>
+    <div id="totals" aria-label="Active invitations"></div>
+    <p id="roster-size" class="sub"></p>
+    <div class="line tools">
+      <div class="controls" role="group" aria-label="Planner views">
+        <button type="button" data-view="guests" aria-pressed="true">Guests</button>
+        <button type="button" data-view="pending" aria-pressed="false">No reply</button>
+        <button type="button" data-view="shuttles" aria-pressed="false">Shuttles</button>
+        <button type="button" data-view="kitchen" aria-pressed="false">Kitchen</button>
+        <button type="button" data-view="review" aria-pressed="false">Review <span id="review-count"></span></button>
+        <button type="button" data-view="archived" aria-pressed="false">Archived <span id="archive-count"></span></button>
+      </div>
+      <input type="search" id="search" placeholder="Find a guest or household" aria-label="Find a guest or household" autocomplete="off">
+    </div>
+    <div id="options" hidden>
+      <fieldset>
+        <legend>Event</legend>
+        <div id="day" class="picks">
+          <label><input type="radio" name="day" value="friday" checked>Friday · Welcome</label>
+          <label><input type="radio" name="day" value="saturday">Saturday · Wedding</label>
+        </div>
+      </fieldset>
+      <fieldset id="stop-option">
+        <legend>Pickup</legend>
+        <div id="stop" class="picks">
+          <label><input type="radio" name="stop" value="" checked>All stops</label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="line result-head">
+      <div><h2 id="title"></h2><p class="sub" id="summary" role="status"></p></div>
+      <button type="button" id="export" class="primary">Export CSV</button>
+    </div>
+    <div id="results"></div>
+    <div id="other-matches"></div>
+    <p class="sub foot">The CSV includes only the rows shown. Keep guest details private.</p>
+    </div>
+    <section id="editor" hidden aria-labelledby="editor-heading">
+      <div class="line">
+        <button type="button" id="planner-back" class="text">← Back to list</button>
+        <span class="sub" id="editor-summary"></span>
+      </div>
+      <h2 id="editor-heading" tabindex="-1"></h2>
+      <p id="review-note" hidden></p>
+      <p id="editor-success" role="status" hidden></p>
+      <form id="manage" autocomplete="off" novalidate>
+        <fieldset id="fields">
+          <legend class="reader">Invitation details</legend>
+          <label for="household-label">Household name</label>
+          <input type="text" id="household-label" name="label" maxlength="250" required aria-describedby="label-hint">
+          <p class="sub" id="label-hint">Use the name you want on the invitation. List each guest separately below.</p>
+          <fieldset id="state">
+            <legend>Status</legend>
+            <div class="picks">
+              <label><input type="radio" name="status" value="active">Active</label>
+              <label><input type="radio" name="status" value="review">Needs review</label>
+              <label><input type="radio" name="status" value="archived">Archived</label>
+            </div>
+            <p class="sub" id="state-hint"></p>
+          </fieldset>
+          <div id="members"></div>
+          <button type="button" class="text" id="add-guest">+ Add guest</button>
+        </fieldset>
+        <p id="manage-error" role="alert" hidden></p>
+        <div class="line">
+          <button class="primary" id="save-household" type="submit">Save invitation</button>
+          <button class="text" id="cancel-changes" type="button" hidden>Discard changes</button>
+          <button class="text" id="reload-household" type="button" hidden>Reload latest</button>
+        </div>
+      </form>
+      <section id="access" hidden aria-labelledby="access-heading">
+        <h3 id="access-heading">Private RSVP code</h3>
+        <p class="sub" id="access-hint"></p>
+        <button type="button" id="issue" class="text">Create code</button>
+        <div id="replace" hidden>
+          <p>The current code and any links using it will stop working immediately. Existing replies will stay on file.</p>
+          <div class="line">
+            <button type="button" class="primary" id="confirm-issue">Replace code</button>
+            <button type="button" class="text" id="cancel-issue">Keep current code</button>
+          </div>
+        </div>
+        <div id="issued" hidden>
+          <p>Copy this code now. It won’t be displayed again. Anyone with the code can view and edit this household’s replies.</p>
+          <label for="private-code">Invitation code</label>
+          <input readonly type="text" id="private-code" autocomplete="off" spellcheck="false">
+          <div class="line">
+            <button type="button" class="primary" id="copy-code">Copy code</button>
+            <button type="button" class="text" id="copy-link" hidden>Copy private link</button>
+            <button type="button" class="text" id="hide-code">Hide code</button>
+          </div>
+          <p id="copy-result" class="sub" role="status"></p>
+        </div>
+      </section>
+    </section>
+  </section>
+  <p id="status" role="status">Opening the planner…</p>
+</main>
+</body>
+</html>
